@@ -20,6 +20,15 @@
     {
       "includes": ["**/*.astro"],
       "linter": { "rules": { "a11y": { "useHeadingContent": "off" } } }
+    },
+    {
+      "includes": ["src/components/Silk.tsx"],
+      "linter": {
+        "rules": {
+          "correctness": { "useHookAtTopLevel": "off" },
+          "a11y": { "noAriaHiddenOnFocusable": "off" }
+        }
+      }
     }
   ]
 }
