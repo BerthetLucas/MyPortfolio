@@ -22,10 +22,11 @@
       "linter": { "rules": { "a11y": { "useHeadingContent": "off" } } }
     },
     {
-      "includes": ["src/components/Silk.tsx"],
+      "includes": ["src/components/Grainient.tsx"],
       "linter": {
         "rules": {
           "correctness": { "useHookAtTopLevel": "off" },
+          "suspicious": { "useIterableCallbackReturn": "off" },
           "a11y": { "noAriaHiddenOnFocusable": "off" }
         }
       }
