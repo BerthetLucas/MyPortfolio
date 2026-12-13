@@ -1,116 +1,53 @@
-import { ShaderGradient, ShaderGradientCanvas } from '@shadergradient/react';
 import { useEffect, useState } from 'react';
+import Grainient from '@/components/Grainient';
+import Silk from '@/components/Silk';
 
 export const BackgroundVideo = () => {
-  const [isDark, setIsDark] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  // null until the theme is known: SSR and first render stay empty (no
+  // hydration mismatch) and only one WebGL background is ever created.
+  const [isDark, setIsDark] = useState<boolean | null>(null);
 
   useEffect(() => {
-    setMounted(true);
-
-    const darkModeMediaQuery = window.matchMedia(
-      '(prefers-color-scheme: dark)'
-    );
-
-    setIsDark(darkModeMediaQuery.matches);
-
+    const query = window.matchMedia('(prefers-color-scheme: dark)');
+    setIsDark(query.matches);
     const handleChange = (e: MediaQueryListEvent) => setIsDark(e.matches);
-    darkModeMediaQuery.addEventListener('change', handleChange);
-
-    return () => darkModeMediaQuery.removeEventListener('change', handleChange);
+    query.addEventListener('change', handleChange);
+    return () => query.removeEventListener('change', handleChange);
   }, []);
 
-  if (!mounted) return null;
+  if (isDark === null) return null;
 
   if (!isDark) {
     return (
-      <div className="absolute inset-0 z-0 opacity-70">
-        <ShaderGradientCanvas
-          style={{ width: '100%', height: '100%' }}
-          fov={45}
-          pixelDensity={1}
-          pointerEvents="none"
-        >
-          <ShaderGradient
-            animate="on"
-            brightness={1.3}
-            cAzimuthAngle={60}
-            cDistance={7.1}
-            cPolarAngle={90}
-            cameraZoom={17.1}
-            color1="#8fd2ff"
-            color2="#d49cff"
-            color3="#57ffca"
-            envPreset="dawn"
-            grain="off"
-            lightType="3d"
-            positionX={0}
-            positionY={-0.15}
-            positionZ={0}
-            range="disabled"
-            rangeEnd={40}
-            rangeStart={0}
-            reflection={0.1}
-            rotationX={0}
-            rotationY={0}
-            rotationZ={0}
-            shader="defaults"
-            type="sphere"
-            uAmplitude={1.3}
-            uDensity={0.8}
-            uFrequency={5.5}
-            uSpeed={0.3}
-            uStrength={1}
-            uTime={0}
-            wireframe={false}
-          />
-        </ShaderGradientCanvas>
+      <div className="pointer-events-none absolute inset-0 z-0 opacity-70">
+        <Grainient
+          colors={['#8fd2ff', '#d49cff', '#57ffca']}
+          grainAmount={0.04}
+          interactive={false}
+          clickSwirl={false}
+        />
       </div>
     );
   }
 
+  // Silk takes a single base color, so the 3-color palette is laid over it with
+  // `mix-blend-mode: color`: Silk gives the folds (luminance), the gradient the hue.
   return (
-    <div className="absolute inset-0 z-0 opacity-30">
-      <ShaderGradientCanvas
-        style={{ width: '100%', height: '100%' }}
-        fov={45}
-        pixelDensity={1}
-        pointerEvents="none"
-      >
-        <ShaderGradient
-          animate="on"
-          brightness={1.1}
-          cAzimuthAngle={180}
-          cDistance={2.8}
-          cPolarAngle={80}
-          cameraZoom={9.1}
-          color1="#b09335"
-          color2="#ca5349"
-          color3="#340000"
-          envPreset="city"
-          grain="on"
-          lightType="3d"
-          positionX={0}
-          positionY={0}
-          positionZ={0}
-          range="disabled"
-          rangeEnd={40}
-          rangeStart={0}
-          reflection={0.1}
-          rotationX={50}
-          rotationY={0}
-          rotationZ={-60}
-          shader="defaults"
-          type="waterPlane"
-          uAmplitude={0}
-          uDensity={1.4}
-          uFrequency={0}
-          uSpeed={0.2}
-          uStrength={1.4}
-          uTime={8}
-          wireframe={false}
-        />
-      </ShaderGradientCanvas>
+    <div className="pointer-events-none absolute inset-0 z-0 isolate opacity-30">
+      <Silk
+        color="#ca5349"
+        sheenColor="#b09335"
+        speed={2}
+        noiseIntensity={1.5}
+        mouseInteraction={false}
+        clickRipple={false}
+      />
+      <div
+        className="absolute inset-0 mix-blend-color"
+        style={{
+          background: 'linear-gradient(120deg, #b09335, #ca5349 50%, #340000)',
+        }}
+      />
     </div>
   );
 };

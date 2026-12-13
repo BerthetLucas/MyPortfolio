@@ -20,6 +20,16 @@
     {
       "includes": ["**/*.astro"],
       "linter": { "rules": { "a11y": { "useHeadingContent": "off" } } }
+    },
+    {
+      "includes": ["src/components/Grainient.tsx", "src/components/Silk.tsx"],
+      "linter": {
+        "rules": {
+          "correctness": { "useHookAtTopLevel": "off" },
+          "suspicious": { "useIterableCallbackReturn": "off" },
+          "a11y": { "noAriaHiddenOnFocusable": "off" }
+        }
+      }
     }
   ]
 }
