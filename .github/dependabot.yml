@@ -9,3 +9,10 @@ updates:
     directory: '/' # Location of package manifests
     schedule:
       interval: 'daily'
+    ignore:
+      # three 0.187 removed the cube_uv_reflection_fragment shader chunk that
+      # @shadergradient/react 2.4.20 still includes: the background breaks.
+      - dependency-name: 'three'
+        versions: ['>=0.187.0']
+      - dependency-name: '@types/three'
+        versions: ['>=0.187.0']
